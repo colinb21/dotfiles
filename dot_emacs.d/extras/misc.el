@@ -115,3 +115,5 @@
   (xref-show-definitions-function #'consult-xref)
   :config
   (add-hook 'xref-backend-functions #'dumb-jump-xref-activate))
+
+(context-menu-mode t)
