@@ -19,11 +19,11 @@ case "$shell" in
     # it would take the DBus notification name noctalia needs).
     # Launch as a uwsm-managed unit: survives the exec-once startup
     # race (a bare fork once wedged before rendering) and logs to the
-    # journal (journalctl --user -u app-noctalia-shell*).
+    # journal (journalctl --user -u app-noctalia*).
     if command -v uwsm >/dev/null 2>&1; then
-      uwsm app -- noctalia-shell &
+      uwsm app -- noctalia &
     else
-      noctalia-shell &
+      noctalia &
     fi
     ;;
   *)
