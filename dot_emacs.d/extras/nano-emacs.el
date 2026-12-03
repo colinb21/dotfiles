@@ -30,7 +30,7 @@
 
 ;; --- Activate / Deactivate modes --------------------------------------------
 (tool-bar-mode -1) (menu-bar-mode -1) (blink-cursor-mode -1)
-(global-hl-line-mode 1) (icomplete-vertical-mode 1)
+(global-hl-line-mode 1) ;; (icomplete-vertical-mode 1) ; conflicts with vertico
 (pixel-scroll-precision-mode 1)
 
 ;; --- Minimal NANO (not a real) theme ----------------------------------------
@@ -169,8 +169,9 @@
       icomplete-scroll t
       resize-mini-windows 'grow-only
       icomplete-matches-format nil)
-(bind-key "TAB" #'icomplete-force-complete icomplete-minibuffer-map)
-(bind-key "RET" #'icomplete-force-complete-and-exit icomplete-minibuffer-map)
+(with-eval-after-load 'icomplete
+  (bind-key "TAB" #'icomplete-force-complete icomplete-minibuffer-map)
+  (bind-key "RET" #'icomplete-force-complete-and-exit icomplete-minibuffer-map))
 
 ;; --- Minimal key bindings ---------------------------------------------------
 (defun nano-quit ()
