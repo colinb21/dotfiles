@@ -343,7 +343,8 @@ Interactively, prompt for STATUS with completion against
          (keywords (denote-extract-keywords-from-path file))
          (key (when (string-match my-denote-jira-key-regexp title)
                 (upcase (match-string 0 title))))
-         (new-priority (and key (my-denote-jira--priority-keyword key)))
+         (new-priority (and refresh-priority key
+                            (my-denote-jira--priority-keyword key)))
          (topics (seq-remove
                   (lambda (kw)
                     (or (member kw my-denote-jira-status-keywords)
@@ -531,16 +532,27 @@ for `my-denote-jira-key-regexp'.  Relies on `gh' being on the Emacs
           (upcase (match-string 0)))))))
 
 (defun my-denote-jira--goto-body-top ()
-  "Move point to the start of the note body, just after the front matter."
+  "Move point to the start of the note body, just after the front matter.
+The front matter is the leading run of `#+KEY:' lines, which may
+extend past `#+identifier:' (e.g. a `#+summary:' line); a single
+blank separator line after it is skipped too."
   (goto-char (point-min))
-  (if (re-search-forward "^#\\+identifier:.*\n" nil t)
-      (when (looking-at-p "[ \t]*\n") (forward-line 1))
-    (goto-char (point-min))))
+  (while (and (not (eobp)) (looking-at-p "#\\+[[:alnum:]_-]+:"))
+    (forward-line 1))
+  (when (looking-at-p "[ \t]*$") (forward-line 1)))
+
+(defvar my-denote-jira--pr-link-line-regexp
+  "^\\[\\[https?://[^]\n]*/pull/[0-9]+[^]\n]*\\]\\[[^]\n]*\\]\\][ \t]*$"
+  "Regexp matching a body line holding just a link to a pull request.")
 
 (defun my-denote-jira-insert-pr (url description)
   "Insert an Org link to PR URL near the top of the current note.
-If a \"# PR:\" placeholder line exists, replace it in place;
-otherwise insert just after the front matter.
+If a \"# PR:\" placeholder line exists, replace it in place.
+Otherwise, if the note already links one or more PRs on lines of
+their own, add the new link on the line after the last of them, so
+multiple PRs form one block.  Failing that, add it after the Jira
+link, or else just after the front matter.  Do nothing if URL is
+already linked.
 
 Interactively, default URL to the clipboard (when it looks like a
 URL) and default DESCRIPTION to a value derived from a GitHub PR
@@ -557,11 +569,29 @@ URL."
   (let ((link (format "[[%s][%s]]" url description)))
     (save-excursion
       (goto-char (point-min))
-      (if (re-search-forward "^#[ \t]*PR:.*$" nil t)
-          (replace-match link t t)
+      (cond
+       ((search-forward (concat "[[" url "]") nil t)
+        (message "PR already linked in this note"))
+       ((re-search-forward "^#[ \t]*PR:.*$" nil t)
+        (replace-match link t t)
+        (message "Inserted PR link"))
+       ((let (last)
+          (while (re-search-forward my-denote-jira--pr-link-line-regexp nil t)
+            (setq last (point)))
+          (when last
+            (goto-char last)
+            (insert "\n" link)
+            t))
+        (message "Added PR link below existing ones"))
+       ((progn (goto-char (point-min))
+               (re-search-forward "^\\[\\[[^]\n]*/browse/[^]\n]*\\]\\[JIRA:[^]\n]*\\]\\][ \t]*$"
+                                  nil t))
+        (insert "\n\n" link)
+        (message "Inserted PR link"))
+       (t
         (my-denote-jira--goto-body-top)
-        (insert link "\n\n")))
-    (message "Inserted PR link")))
+        (insert link "\n\n")
+        (message "Inserted PR link"))))))
 
 (global-set-key (kbd "C-c n p") #'my-denote-jira-insert-pr)
 
