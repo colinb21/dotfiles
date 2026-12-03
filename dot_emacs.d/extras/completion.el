@@ -14,12 +14,19 @@
       prescient-sort-full-matches-first t ; Works well with `initialism'.
       prescient-sort-length-enable t)
 
-(use-package vertico-posframe)
-(vertico-posframe-mode 1)
-
-(setq vertico-posframe-parameters
-      '((left-fringe . 8)
-        (right-fringe . 8)))
+(use-package vertico-posframe
+  :ensure t
+  :after vertico
+  :init
+  (vertico-posframe-mode 1)
+  :custom
+  ;; Position the floating frame (e.g., center or top-center of the main frame)
+  (vertico-posframe-poshandler #'posframe-poshandler-frame-center)
+  ;; Set border thickness and padding
+  (vertico-posframe-border-width 2)
+  (vertico-posframe-parameters
+   '((left-fringe . 8)
+     (right-fringe . 8))))
 
 ;; Save recency and frequency rankings to disk, which let them become better
 ;; over time.
@@ -77,7 +84,7 @@
     (unless (bound-and-true-p vertico--input)
       (setq-local corfu-auto nil)   ; <-- add this line
       (corfu-mode 1)))
-  
+
   (add-hook 'minibuffer-setup-hook #'contrib/corfu-enable-always-in-minibuffer 1)
 
   (defun corfu-move-to-minibuffer ()
