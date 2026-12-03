@@ -314,20 +314,26 @@ callers can leave an existing priority keyword untouched."
         (and (denote-file-has-denoted-filename-p file) file))
       (user-error "Current buffer is not visiting a Denote note")))
 
-(defun my-denote-jira-bump-status (status)
+(defun my-denote-jira-bump-status (status &optional refresh-priority)
   "Set the lifecycle STATUS keyword of the current Denote note.
 Remove any existing status keywords (those in
 `my-denote-jira-status-keywords') and add STATUS, leaving topic
-keywords untouched.  Also refresh the Jira priority keyword from
-Jira (replacing any existing one); if the lookup fails or the
-issue has no priority, the current priority keyword is kept.
-Renames the file and rewrites the front matter in one go.
+keywords untouched.  Renames the file and rewrites the front matter
+in one go.
+
+With REFRESH-PRIORITY non-nil (interactively, a prefix argument),
+also refresh the Jira priority keyword from Jira, replacing any
+existing one; if the lookup fails or the issue has no priority, the
+current priority keyword is kept.  Without it, no Jira lookup is
+made and the existing priority keyword is left as is, so the bump
+is instant.
 
 Interactively, prompt for STATUS with completion against
 `my-denote-jira-status-keywords'."
   (interactive
    (list (completing-read "New status: " my-denote-jira-status-keywords
-                          nil :require-match)))
+                          nil :require-match)
+         current-prefix-arg))
   (let* ((file (my-denote-jira--current-file))
          (file-type (denote-filetype-heuristics file))
          (date (denote-retrieve-front-matter-date-value file file-type))
