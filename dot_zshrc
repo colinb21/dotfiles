@@ -169,5 +169,13 @@ claude-quiet() {
     env CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false command claude "$@"
 }
 
+# oMLX: CLI shim path begin
+case ":$PATH:" in
+  *":$HOME/.omlx/bin:"*) ;;
+  *) export PATH="$HOME/.omlx/bin:$PATH" ;;
+esac
+# oMLX: CLI shim path end
+
+
 #zprof
 
