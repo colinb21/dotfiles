@@ -117,3 +117,14 @@
   (add-hook 'xref-backend-functions #'dumb-jump-xref-activate))
 
 (context-menu-mode t)
+
+; Source - https://stackoverflow.com/a/358740
+; Posted by user45273, modified by community. See post 'Timeline' for change history
+; Retrieved 2026-12-09, License - CC BY-SA 3.0
+
+;; bury *scratch* buffer instead of kill it
+(defadvice kill-buffer (around kill-buffer-around-advice activate)
+  (let ((buffer-to-kill (ad-get-arg 0)))
+    (if (equal buffer-to-kill "*scratch*")
+        (bury-buffer)
+      ad-do-it)))
