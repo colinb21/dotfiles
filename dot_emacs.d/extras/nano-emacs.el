@@ -238,11 +238,15 @@
 
 ;; --- Minibuffer setup -------------------------------------------------------
 (defun nano-minibuffer--setup ()
-  (set-window-margins nil 3 0)
-  (let ((inhibit-read-only t))
-    (add-text-properties (point-min) (+ (point-min) 1)
-      `(display ((margin left-margin)
-                 ,(format "# %s" (substring (minibuffer-prompt) 0 1))))))
+  ;; The margin trick hides the prompt's first char inside a left margin of
+  ;; the minibuffer window.  vertico-posframe shows the minibuffer in its own
+  ;; child frame window, which has no margin, so the char would just vanish.
+  (unless (bound-and-true-p vertico-posframe-mode)
+    (set-window-margins nil 3 0)
+    (let ((inhibit-read-only t))
+      (add-text-properties (point-min) (+ (point-min) 1)
+        `(display ((margin left-margin)
+                   ,(format "# %s" (substring (minibuffer-prompt) 0 1)))))))
   (setq truncate-lines t))
 (add-hook 'minibuffer-setup-hook #'nano-minibuffer--setup)
 
