@@ -133,6 +133,9 @@ Names are defined in `my-denote-colleagues'."
   :custom
   (consult-notes-file-dir-sources
    `(("Denote" ?d ,(getenv "DENOTE_DIR"))))
+  :config
+  (when (locate-library "denote")
+    (consult-notes-denote-mode))
   :bind
   (("C-c n f" . consult-notes)
    ("C-c n s" . consult-notes-search-in-all-notes)))
